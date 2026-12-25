@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f5132" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700;800&family=Barlow+Condensed:ital,wght@1,800&display=swap" rel="stylesheet" />
   <meta name="description" content="Huggins Iser Downey Cup – FC27 family league and knockout tracker" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -11,48 +14,51 @@
   <title>Huggins Iser Downey Cup</title>
   <style>
     :root {
-      --bg: #f3f6f4;
-      --card: #ffffff;
-      --ink: #14201a;
-      --muted: #5d6e64;
-      --line: #dde5e0;
-      --brand: #0f5132;
-      --brand-2: #198754;
-      --gold: #c99a06;
-      --win: #198754;
-      --draw: #8a94a0;
-      --loss: #c0392b;
-      --ko: #e8f5ee;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0d1411;
-        --card: #16201b;
-        --ink: #e8efe9;
-        --muted: #93a49a;
-        --line: #26332c;
-        --brand: #2fb36f;
-        --brand-2: #2fb36f;
-        --gold: #f2c230;
-        --ko: #1b2b22;
-      }
+      /* FC palette: Boot Black, Chalk White, Pitch Green, Forest Green */
+      --bg: #0b0b0b;
+      --card: #161616;
+      --ink: #f4f4ef;
+      --muted: #9a9a94;
+      --line: #2a2a2a;
+      --brand: #1ef07a;
+      --brand-2: #1ef07a;
+      --forest: #0c3b25;
+      --gold: #1ef07a;
+      --win: #1ef07a;
+      --draw: #8a8a85;
+      --loss: #ff4d4d;
+      --ko: #10231a;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-family: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
       -webkit-text-size-adjust: 100%;
     }
     header {
-      background: linear-gradient(135deg, #0f5132, #198754);
-      color: #fff;
-      padding: 22px 16px 18px;
+      position: relative; overflow: hidden;
+      background: #0b0b0b;
+      color: var(--ink);
+      padding: 26px 16px 22px;
       text-align: center;
+      border-bottom: 3px solid var(--brand);
     }
-    header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .3px; }
-    header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+    header::before, header::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 46%;
+      background: var(--forest); opacity: .9;
+    }
+    header::before { left: -12%; clip-path: polygon(0 0, 100% 0, 30% 100%, 0 100%); }
+    header::after { right: -12%; clip-path: polygon(0 0, 100% 0, 100% 100%, 70% 100%); background: var(--brand); opacity: .18; }
+    header > * { position: relative; z-index: 1; }
+    header h1 {
+      margin: 0; font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; font-style: italic;
+      font-size: 1.9rem; text-transform: uppercase; letter-spacing: .5px; line-height: 1.05;
+    }
+    header h1 span { color: var(--brand); }
+    header p { margin: 6px 0 0; font-size: .85rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--brand); }
     nav {
       position: sticky; top: 0; z-index: 5;
       display: flex; background: var(--card); border-bottom: 1px solid var(--line);
@@ -65,7 +71,7 @@
     main { max-width: 760px; margin: 0 auto; padding: 16px 16px 48px; }
     section { display: none; }
     section.active { display: block; }
-    h2 { font-size: 1.05rem; margin: 20px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
+    h2 { font-family: "Barlow Condensed", sans-serif; font-style: italic; font-weight: 800; font-size: 1.25rem; margin: 20px 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; }
     h2:first-child { margin-top: 4px; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 
@@ -111,7 +117,7 @@
     .final .card { border: 2px solid var(--gold); }
     .champion {
       text-align: center; padding: 22px 16px; margin-top: 16px; border-radius: 12px;
-      background: linear-gradient(135deg, #f9e07a, #c99a06); color: #3a2c00;
+      background: linear-gradient(135deg, #1ef07a, #0c3b25); color: #0b0b0b; font-weight: 700;
     }
     .champion b { display: block; font-size: 1.5rem; margin-top: 4px; }
     .note { font-size: .85rem; color: var(--muted); margin: 6px 2px 14px; }
@@ -134,16 +140,23 @@
     .pen-pick label { display: inline-flex; align-items: center; gap: 4px; margin: 6px 8px 0; }
     .actions { display: flex; gap: 8px; margin-top: 18px; }
     .actions button { flex: 1; padding: 12px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
-    .btn-save { background: var(--brand-2); color: #fff; }
+    .btn-save { background: var(--brand); color: #0b0b0b; }
     .btn-clear { background: var(--bg); color: var(--loss); border: 1px solid var(--line) !important; }
     .btn-cancel { background: var(--bg); color: var(--ink); border: 1px solid var(--line) !important; }
     .err { color: var(--loss); font-size: .85rem; text-align: center; margin-top: 10px; min-height: 1em; }
+    .share {
+      display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+      margin-top: 32px; padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      text-align: center; font-size: .85rem; color: var(--muted);
+    }
+    .share img { background: #fff; padding: 6px; border-radius: 8px; display: block; }
+    .share b { display: block; color: var(--brand); font-size: 1rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
     .status { text-align: center; font-size: .75rem; color: var(--muted); margin-top: 24px; }
   </style>
 </head>
 <body>
   <header>
-    <h1>🏆 Huggins Iser Downey Cup</h1>
+    <h1>Huggins Iser Downey <span>Cup</span></h1>
     <p>FC27 · League + Top 4 Knockout</p>
   </header>
   <nav>
@@ -155,6 +168,10 @@
     <section id="table" class="active"></section>
     <section id="fixtures"></section>
     <section id="knockout"></section>
+    <div class="share">
+      <img src="/qr.svg" alt="QR code linking to huggins-iser-downey-cup.vercel.app" width="160" height="160" />
+      <div><b>Scan to follow the cup</b>huggins-iser-downey-cup.vercel.app</div>
+    </div>
     <div class="status" id="status">Loading…</div>
   </main>
 
@@ -182,7 +199,7 @@
 
   <script>
     const PLAYERS = [
-      { star: 'Harry Kane', who: 'Oscar' },
+      { star: 'Harry Kane The Goat', who: 'Oscar' },
       { star: 'Ryan Giggs', who: 'Ian' },
       { star: 'Haaland', who: 'Sarah' },
       { star: 'Tim Cahill', who: 'Josh' },
@@ -211,6 +228,7 @@
       return rounds;
     }
     const ROUNDS = buildRounds(PLAYERS.length);
+    ROUNDS.push(ROUNDS.shift()); // so Oscar (Harry Kane) plays in Round 1
     const LEAGUE_GAMES = ROUNDS.flatMap(r => r.games);
 
     let results = {};
