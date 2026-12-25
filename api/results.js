@@ -43,7 +43,11 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
-      const { key, result } = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+      const { key, result, password, check } = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
+      if (!process.env.EDIT_PASSWORD || password !== process.env.EDIT_PASSWORD) {
+        return res.status(401).json({ error: 'Wrong password' });
+      }
+      if (check) return res.status(200).json({ ok: true });
       if (typeof key !== 'string' || !/^(L:\d+-\d+|SF1|SF2|F)$/.test(key)) {
         return res.status(400).json({ error: 'Bad match key' });
       }

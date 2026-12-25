@@ -100,9 +100,28 @@
       background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
     }
     .match:last-child { border-bottom: 0; }
-    .match:hover { background: var(--ko); }
-    .match:disabled { cursor: default; opacity: .65; }
-    .match:disabled:hover { background: none; }
+    .match { cursor: default; }
+    body.editable .match { cursor: pointer; }
+    body.editable .match:hover { background: var(--ko); }
+    body.editable .match:disabled { cursor: default; opacity: .65; }
+    body.editable .match:disabled:hover { background: none; }
+    .lockbar {
+      display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap;
+      margin-top: 24px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      font-size: .85rem; color: var(--muted);
+    }
+    .lockbar input {
+      padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      font: inherit; width: 150px;
+    }
+    .lockbar button {
+      padding: 9px 14px; border-radius: 8px; border: 0; font: inherit; font-weight: 700; cursor: pointer;
+      background: var(--brand); color: #0b0b0b;
+    }
+    .lockbar button.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+    .lockbar .ok { color: var(--brand); font-weight: 700; }
+    .lockbar .bad { color: var(--loss); width: 100%; text-align: center; }
+    .lockbar .bad:empty { display: none; }
     .match .home { text-align: right; }
     .match .score {
       min-width: 64px; text-align: center; font-weight: 800; font-size: 1.05rem;
@@ -168,6 +187,7 @@
     <section id="table" class="active"></section>
     <section id="fixtures"></section>
     <section id="knockout"></section>
+    <div class="lockbar" id="lockbar"></div>
     <div class="share">
       <img src="/qr.svg" alt="QR code linking to huggins-iser-downey-cup.vercel.app" width="160" height="160" />
       <div><b>Scan to follow the cup</b>huggins-iser-downey-cup.vercel.app</div>
@@ -296,7 +316,7 @@
 
     function renderFixtures() {
       $('fixtures').innerHTML = `<h2>League Fixtures</h2>
-        <p class="note">Tap a game to enter or change the score.</p>` +
+        <p class="note">${canEdit ? 'Tap a game to enter or change the score.' : 'Scores are read-only. Scorekeepers can unlock editing at the bottom of the page.'}</p>` +
         ROUNDS.map((r, n) => {
           const done = r.games.filter(g => results[g.key]).length;
           return `<div class="round"><div class="round-title"><span>Round ${n + 1}</span><span>${done}/${r.games.length}</span></div>
@@ -358,6 +378,34 @@
 
     // ---- score dialog ----
     let editing = null;
+    let password = '';
+    try { password = localStorage.getItem('hidcup-pw') || ''; } catch {}
+    let canEdit = !!password;
+
+    function renderLock(msg = '') {
+      document.body.classList.toggle('editable', canEdit);
+      $('lockbar').innerHTML = canEdit
+        ? `<span class="ok">🔓 Editing unlocked</span><button class="ghost" id="btnLock" type="button">Lock</button>`
+        : `<form id="unlockForm" style="display:contents"><span>🔒 Scorekeeper?</span>
+             <input id="pw" type="password" placeholder="Password" autocomplete="current-password" />
+             <button type="submit">Unlock</button></form><span class="bad">${esc(msg)}</span>`;
+      if (canEdit) $('btnLock').onclick = () => setPassword('');
+      else $('unlockForm').onsubmit = async e => {
+        e.preventDefault();
+        const pw = $('pw').value;
+        if (!pw) return;
+        try {
+          const res = await fetch('/api/results', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ check: true, password: pw }) });
+          if (res.ok) setPassword(pw); else renderLock('Wrong password.');
+        } catch { renderLock('Could not check password – try again.'); }
+      };
+    }
+    function setPassword(pw, msg) {
+      password = pw; canEdit = !!pw;
+      try { pw ? localStorage.setItem('hidcup-pw', pw) : localStorage.removeItem('hidcup-pw'); } catch {}
+      renderLock(msg); render();
+    }
     const dlg = $('dlg');
     function updatePens() {
       const ko = editing && editing.key[0] !== 'L';
@@ -365,7 +413,7 @@
       $('penPick').classList.toggle('show', ko && h !== '' && h === a);
     }
     document.addEventListener('click', e => {
-      const btn = e.target.closest('.match'); if (!btn || btn.disabled) return;
+      const btn = e.target.closest('.match'); if (!canEdit || !btn || btn.disabled) return;
       const h = Number(btn.dataset.h), a = Number(btn.dataset.a);
       editing = { key: btn.dataset.key, h, a };
       const r = results[editing.key];
@@ -388,9 +436,10 @@
       try {
         const res = await fetch('/api/results', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ key: editing.key, result }),
+          body: JSON.stringify({ key: editing.key, result, password }),
         });
         const data = await res.json();
+        if (res.status === 401) { dlg.close(); setPassword('', 'Password has changed – please unlock again.'); return; }
         if (!res.ok) throw new Error(data.error || 'Save failed');
         results = data; render(); dlg.close();
       } catch (err) {
@@ -411,6 +460,7 @@
     });
     $('btnClear').addEventListener('click', () => { if (confirm('Clear this result?')) send(null); });
 
+    renderLock();
     render();
     load();
     setInterval(() => { if (!document.hidden && !dlg.open) load(true); }, 20000);
