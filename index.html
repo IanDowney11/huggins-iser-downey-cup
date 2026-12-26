@@ -166,6 +166,10 @@
     .btn-save { background: var(--brand); color: #0b0b0b; }
     .btn-clear { background: var(--bg); color: var(--loss); border: 1px solid var(--line) !important; }
     .btn-cancel { background: var(--bg); color: var(--ink); border: 1px solid var(--line) !important; }
+    .btn-random {
+      display: block; width: 100%; margin-top: 14px; padding: 10px; border-radius: 10px; cursor: pointer;
+      background: none; color: var(--brand); border: 1px dashed var(--brand); font: inherit; font-weight: 700;
+    }
     .err { color: var(--loss); font-size: .85rem; text-align: center; margin-top: 10px; min-height: 1em; }
     .share {
       display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
@@ -214,6 +218,7 @@
         <label><input type="radio" name="pens" value="h" /> <span id="penH"></span></label>
         <label><input type="radio" name="pens" value="a" /> <span id="penA"></span></label>
       </div>
+      <button type="button" class="btn-random" id="btnRandom">🎲 Not playing? Random score</button>
       <div class="err" id="dlgErr"></div>
       <div class="actions">
         <button type="button" class="btn-cancel" id="btnCancel">Cancel</button>
@@ -437,6 +442,22 @@
     });
     $('hScore').addEventListener('input', updatePens);
     $('aScore').addEventListener('input', updatePens);
+    // Random result for games nobody wants to play. Both sides use the same odds; fills the form only, Save records it.
+    const GOAL_ODDS = [22, 32, 24, 13, 6, 3]; // % chance of scoring 0, 1, 2, 3, 4, 5
+    function randomGoals() {
+      let n = Math.random() * 100, goals = 0;
+      while (goals < GOAL_ODDS.length - 1 && n >= GOAL_ODDS[goals]) n -= GOAL_ODDS[goals++];
+      return goals;
+    }
+    $('btnRandom').addEventListener('click', () => {
+      const h = randomGoals(), a = randomGoals();
+      $('hScore').value = h; $('aScore').value = a;
+      $('hRed').value = ''; $('aRed').value = '';
+      const pens = editing.key[0] !== 'L' && h === a ? (Math.random() < .5 ? 'h' : 'a') : null;
+      document.querySelectorAll('input[name=pens]').forEach(x => x.checked = x.value === pens);
+      $('dlgErr').textContent = '';
+      updatePens();
+    });
     $('btnCancel').addEventListener('click', () => dlg.close());
 
     async function send(result) {
