@@ -442,15 +442,27 @@
     });
     $('hScore').addEventListener('input', updatePens);
     $('aScore').addEventListener('input', updatePens);
-    // Random result for games nobody wants to play. Both sides use the same odds; fills the form only, Save records it.
-    const GOAL_ODDS = [22, 32, 24, 13, 6, 3]; // % chance of scoring 0, 1, 2, 3, 4, 5
-    function randomGoals() {
-      let n = Math.random() * 100, goals = 0;
-      while (goals < GOAL_ODDS.length - 1 && n >= GOAL_ODDS[goals]) n -= GOAL_ODDS[goals++];
+    // Random result for games nobody wants to play. Higher on the ladder = better odds, but upsets happen.
+    // Fills the form only; Save records it.
+    const AVG_GOALS = 1.6, LADDER_EDGE = 0.08; // raise LADDER_EDGE to favour the higher player more
+    function ladderPos(i) {
+      // players level on points, GD and goals share a position, so nobody gets an edge before games are played
+      const rows = standings(), me = rows.find(r => r.i === i);
+      const level = rows.map((r, n) => r.Pts === me.Pts && r.GD === me.GD && r.GF === me.GF ? n + 1 : 0).filter(Boolean);
+      return level.reduce((x, y) => x + y, 0) / level.length;
+    }
+    function randomGoals(avg) { // Poisson, capped at 7
+      const stop = Math.exp(-avg);
+      let goals = 0, p = Math.random();
+      while (p > stop && goals < 7) { p *= Math.random(); goals++; }
       return goals;
     }
+    function randomScore(home, away) {
+      const edge = (ladderPos(away) - ladderPos(home)) * LADDER_EDGE; // positive when home is higher
+      return [randomGoals(AVG_GOALS * Math.exp(edge)), randomGoals(AVG_GOALS * Math.exp(-edge))];
+    }
     $('btnRandom').addEventListener('click', () => {
-      const h = randomGoals(), a = randomGoals();
+      const [h, a] = randomScore(editing.h, editing.a);
       $('hScore').value = h; $('aScore').value = a;
       $('hRed').value = ''; $('aRed').value = '';
       const pens = editing.key[0] !== 'L' && h === a ? (Math.random() < .5 ? 'h' : 'a') : null;
