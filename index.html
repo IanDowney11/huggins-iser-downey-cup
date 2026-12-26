@@ -166,6 +166,8 @@
     .btn-save { background: var(--brand); color: #0b0b0b; }
     .btn-clear { background: var(--bg); color: var(--loss); border: 1px solid var(--line) !important; }
     .btn-cancel { background: var(--bg); color: var(--ink); border: 1px solid var(--line) !important; }
+    .team-cell { display: flex; align-items: center; gap: 8px; }
+    .mascot { font-size: 1.5rem; line-height: 1; flex: none; }
     .btn-random {
       display: block; width: 100%; margin-top: 14px; padding: 10px; border-radius: 10px; cursor: pointer;
       background: none; color: var(--brand); border: 1px dashed var(--brand); font: inherit; font-weight: 700;
@@ -230,13 +232,13 @@
 
   <script>
     const PLAYERS = [
-      { star: 'Harry Kane The Goat', who: 'Oscar' },
-      { star: 'Ryan Giggs', who: 'Ian' },
-      { star: 'Haaland', who: 'Sarah' },
-      { star: 'Tim Cahill', who: 'Josh' },
-      { star: 'Messi', who: 'Nanna & Gracie' },
-      { star: 'Neymar Jr', who: 'Zac' },
-      { star: 'Hailey Rasso', who: 'Maya' },
+      { star: 'Harry Kane The Goat', who: 'Oscar', mascot: '🦁' },
+      { star: 'Ryan Giggs', who: 'Ian', mascot: '🐉' },
+      { star: 'Haaland', who: 'Sarah', mascot: '🐺' },
+      { star: 'Tim Cahill', who: 'Josh', mascot: '🦘' },
+      { star: 'Messi', who: 'Nanna & Gracie', mascot: '🦙' },
+      { star: 'Neymar Jr', who: 'Zac', mascot: '🦜' },
+      { star: 'Hailey Rasso', who: 'Maya', mascot: '🐨' },
     ];
 
     // Round-robin (circle method). 7 players => 7 rounds, one player rests each round.
@@ -300,7 +302,7 @@
             <th class="wide">GF</th><th class="wide">GA</th><th class="wide" title="Red cards">🟥</th><th>GD</th><th>Pts</th><th class="wide">Form</th></tr></thead>
           <tbody>${rows.map((r, n) => `
             <tr class="${n < 4 ? 'top4' : ''} ${n === 3 ? 'cut' : ''}">
-              <td class="pos">${n + 1}</td><td class="team">${name(r.i)}</td>
+              <td class="pos">${n + 1}</td><td class="team"><div class="team-cell"><span class="mascot" aria-hidden="true">${PLAYERS[r.i].mascot}</span><div>${name(r.i)}</div></div></td>
               <td>${r.P}</td><td>${r.W}</td><td>${r.D}</td><td>${r.L}</td>
               <td class="wide">${r.GF}</td><td class="wide">${r.GA}</td><td class="wide">${r.RC}</td>
               <td>${r.GD > 0 ? '+' : ''}${r.GD}</td><td class="pts">${r.Pts}</td>
