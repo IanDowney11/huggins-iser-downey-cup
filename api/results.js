@@ -56,6 +56,12 @@ export default async function handler(req, res) {
         const h = Number(result.h), a = Number(result.a);
         if (!validScore(h) || !validScore(a)) return res.status(400).json({ error: 'Bad score' });
         clean = { h, a };
+        for (const k of ['rh', 'ra']) {
+          if (result[k] == null || result[k] === 0) continue;
+          const n = Number(result[k]);
+          if (!Number.isInteger(n) || n < 0 || n > 11) return res.status(400).json({ error: 'Bad red cards' });
+          if (n) clean[k] = n;
+        }
         if (key[0] !== 'L' && h === a) {
           if (result.pens !== 'h' && result.pens !== 'a') {
             return res.status(400).json({ error: 'Knockout draw needs a penalty winner' });

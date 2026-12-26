@@ -1,5 +1,5 @@
 // Network-first for everything (results must always be fresh); cache as offline fallback.
-const CACHE = 'hid-cup-v2';
+const CACHE = 'hid-cup-v3';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
